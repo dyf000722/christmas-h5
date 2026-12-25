@@ -971,7 +971,7 @@ function trackHand(){
 function dt0(){ return 1/60; }
 
 /* ================== background music: bgm.mp3 next to this page ================== */
-const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,
+const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,mutedAuto:false,pending:false,
   setUI(){ $('#bMusic').classList.toggle('act',this.on); },
   init(){
     if(this.el) return;
@@ -982,21 +982,34 @@ const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,
   },
   fade(to,ms,done){ const el=this.el, from=el.volume, t0=performance.now(); clearInterval(this.ft);
     this.ft=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); el.volume=from+(to-from)*k; if(k>=1){ clearInterval(this.ft); done&&done(); } },30); },
-  start(){ this.init(); if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); this.el.volume=0;
-    const pr=this.el.play(); this.on=true; this.setUI(); this.fade(.85,1200);
-    if(pr&&pr.catch) pr.catch(()=>{ this.on=false; this.pending=true; $('#bMusic').classList.add('act'); }); },
-  stop(){ this.on=false; this.setUI(); if(this.el) this.fade(0,500,()=>this.el.pause()); },
-  toggle(){ if(this.on){ this.userOff=true; this.stop(); } else { this.userOff=false; this.start(); } },
-  pulse(){ if(!this.an) return Math.max(0,Math.sin(time*TAU/1.3))**8;
+  start(audible){ this.init(); this.pending=false;
+    if(audible){ if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); this.el.muted=false; this.mutedAuto=false; }
+    else { this.el.muted=true; this.mutedAuto=true; } /* muted autoplay is allowed by browsers */
+    this.el.volume=0;
+    const pr=this.el.play(); this.on=true; this.setUI(); if(audible) this.fade(.85,1200);
+    if(pr&&pr.catch) pr.catch(()=>{ this.on=false; this.pending=true; this.mutedAuto=false; $('#bMusic').classList.add('act'); }); },
+  unmute(){ if(this.userOff) return;
+    if(!this.on){ if(this.pending) this.start(true); return; }
+    if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume();
+    if(this.mutedAuto){ this.mutedAuto=false; this.el.muted=false; this.fade(.85,600); } },
+  stop(){ this.on=false; this.pending=false; this.mutedAuto=false; this.setUI(); if(this.el) this.fade(0,500,()=>this.el.pause()); },
+  toggle(){ if(this.on||this.pending){ this.userOff=true; this.stop(); } else { this.userOff=false; this.start(true); } },
+  pulse(){ if(!this.an||this.mutedAuto) return Math.max(0,Math.sin(time*TAU/1.3))**8;
     this.an.getByteFrequencyData(this.data); let e=0; for(let i=1;i<10;i++) e+=this.data[i]; e/=9*255;
     this.slow+=(e-this.slow)*.05; return clamp((e-this.slow)*5,0,1); }
 };
-// browsers only allow sound after a tap: start the music on the first interaction, unless it was switched off
-const kick=()=>{ if(!Music.on&&!Music.userOff) Music.start(); removeEventListener('pointerdown',kick,true); removeEventListener('keydown',kick,true); };
-addEventListener('pointerdown',e=>{ if(e.target.closest&&(e.target.closest('#bMusic'))) return; kick(); },{capture:true,once:true});
-addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; kick(); },true);
+// music autoplays muted; the first user interaction anywhere unmutes it (unless manually switched off)
+const kick=()=>{ Music.unmute();
+  removeEventListener('pointerdown',kickPointer,true); removeEventListener('touchstart',kickPointer,true);
+  removeEventListener('keydown',kickKey,true); removeEventListener('wheel',kick,true); };
+const kickPointer=e=>{ if(e.target.closest&&e.target.closest('#bMusic')) return; kick(); };
+const kickKey=e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; kick(); };
+addEventListener('pointerdown',kickPointer,true);
+addEventListener('touchstart',kickPointer,{capture:true,passive:true});
+addEventListener('keydown',kickKey,true);
+addEventListener('wheel',kick,{capture:true,passive:true});
 $('#bMusic').addEventListener('click',()=>Music.toggle());
-Music.start(); /* default ON; if autoplay blocked, first tap starts it (kick above), button stays highlighted */
+Music.start(false); /* default ON muted; first interaction unmutes, button stays highlighted */
 
 /* ================== toast & default photos ================== */
 let toastTimer=null;
@@ -1006,7 +1019,7 @@ function showToast(msg,ms=4200){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.classList.remove('on'),ms);
 }
-(async()=>{ for(let i=1;i<=7;i++) await loadPhotoDataUrl('photos/photo'+i+'.jpg'); })();
+(async()=>{ for(let i=1;i<=8;i++) await loadPhotoDataUrl('photos/photo'+i+'.jpg'); })();
 window.__x={setTheme,BF,SN,WZ,setSnow,get build(){return build},set build(v){build=v},scatter:toggleScatter,addTestPhoto:addPhoto,get items(){return items},set focus(v){focus=v}};requestAnimationFrame(frame);
 }
 </script>
