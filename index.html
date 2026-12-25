@@ -62,6 +62,9 @@ box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 30px rgba(0,0,0,.5);background:
 background:rgba(8,12,28,.82);border:1px solid rgba(255,224,150,.36);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 color:#fff6e2;font:500 13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.loading::before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:50%;border:2px solid rgba(255,224,150,.3);border-top-color:#ffe096;vertical-align:-1px;animation:toastSpin .8s linear infinite}
+@keyframes toastSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#toast.loading::before{animation:none}}
 #blessing{position:fixed;left:50%;bottom:calc(max(7vh,36px) + clamp(58px,10vw,104px));transform:translateX(-50%);z-index:20;width:min(92vw,640px);text-align:center;color:rgba(255,240,210,.92);font-size:clamp(13px,3.6vw,17px);line-height:1.7;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.75);pointer-events:none}
 #gestBg{position:fixed;inset:0;z-index:60;background:rgba(4,10,8,.62);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
 #gestBg.on{display:flex}
@@ -890,23 +893,27 @@ const livePhotos=()=>items.filter(o=>o.type===0&&o.dying===undefined);
 
 /* ================== hand gestures (MediaPipe 21 landmarks) ================== */
 let handOn=false, landmarker=null, video=$('#video'), lmc=$('#lm'), lg=lmc.getContext('2d'), lastVT=-1, gest={k:'',n:0}, pinchOn=false, palmX=null;
-let gestLoading=false;
+let gestLoading=false, gestReady=false, gestReadyTimer=null;
 const MP_CDNS=[
   'https://cdn.npmmirror.com/packages/@mediapipe/tasks-vision/0.10.14/files',
   'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
   'https://unpkg.com/@mediapipe/tasks-vision@0.10.14'
 ];
 function withTimeout(promise,ms,label){ return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+' 加载超时')),ms))]); }
-async function loadLandmarker(){
+async function loadLandmarker(onStage){
   let lastErr=null;
-  for(const base of MP_CDNS){
+  for(let i=0;i<MP_CDNS.length;i++){
+    const base=MP_CDNS[i];
     try{
+      onStage&&onStage('正在加载手势识别库（线路 '+(i+1)+'/'+MP_CDNS.length+'），首次加载需要几秒…');
       const V=await withTimeout(import(base+'/vision_bundle.mjs'),20000,'手势识别库');
+      onStage&&onStage('正在启动手势识别引擎…');
       const fsr=await withTimeout(V.FilesetResolver.forVisionTasks(base+'/wasm'),30000,'手势识别引擎');
       // model file is hosted next to this page (hand_landmarker.task) because
       // storage.googleapis.com is unreachable from mainland China networks
       for(const delegate of ['GPU','CPU']){
         try{
+          onStage&&onStage('正在加载手势模型（'+delegate+'）…');
           return await withTimeout(V.HandLandmarker.createFromOptions(fsr,{baseOptions:{modelAssetPath:'hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:1}),30000,'手势模型');
         }catch(e){ lastErr=e; console.warn('delegate',delegate,'failed',e); }
       }
@@ -914,22 +921,33 @@ async function loadLandmarker(){
   }
   throw lastErr||new Error('手势识别库加载失败');
 }
+function failGesture(msg){
+  handOn=false; gestReady=false; clearTimeout(gestReadyTimer); gestReadyTimer=null;
+  $('#bCam').classList.remove('act'); $('#cam').classList.remove('on');
+  const s=video.srcObject; if(s) s.getTracks().forEach(t=>t.stop()); video.srcObject=null;
+  showToast(msg,5000);
+}
 async function startGesture(){
   const b=$('#bCam');
   if(gestLoading) return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ showToast('当前浏览器不支持摄像头，请用 Chrome/Safari 并通过 HTTPS 打开',4000); return; }
-  gestLoading=true; b.classList.add('act');
-  showToast('正在开启摄像头并加载手势识别，首次加载需要几秒…',8000);
+  gestLoading=true; gestReady=false; b.classList.add('act');
+  showLoadingToast('正在开启摄像头…');
   let stream=null;
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
     video.srcObject=stream; await video.play(); $('#cam').classList.add('on');
-    if(!landmarker) landmarker=await loadLandmarker();
+    if(!landmarker) landmarker=await loadLandmarker(msg=>showLoadingToast(msg));
+    /* model + camera ready: start the recognition loop, but keep the loading
+       toast up until trackHand() completes its first detectForVideo() call */
     handOn=true; lastVT=-1; gest={k:'',n:0};
-    showToast('✋ 手势已开启：张掌散开、握拳聚拢、捏合看照片',3600);
+    showLoadingToast('手势识别启动中，请将手放入摄像头画面…');
+    clearTimeout(gestReadyTimer);
+    gestReadyTimer=setTimeout(()=>{ if(handOn&&!gestReady) failGesture('手势识别启动超时，请检查摄像头画面后点手势按钮重试'); },15000);
   }catch(err){
     console.warn('camera / hand tracking unavailable',err);
-    handOn=false; b.classList.remove('act'); $('#cam').classList.remove('on');
+    handOn=false; gestReady=false; clearTimeout(gestReadyTimer); gestReadyTimer=null;
+    b.classList.remove('act'); $('#cam').classList.remove('on');
     if(stream) stream.getTracks().forEach(t=>t.stop());
     video.srcObject=null;
     const name=err&&err.name;
@@ -937,11 +955,12 @@ async function startGesture(){
       :name==='NotFoundError'?'没有检测到摄像头设备'
       :name==='NotReadableError'?'摄像头被其他应用占用，请关闭后重试'
       :'手势识别加载失败（网络问题），请检查网络后点手势按钮重试';
-    showToast(msg,4500);
+    showToast(msg,5000);
   }finally{ gestLoading=false; }
 }
 function stopGesture(){
-  handOn=false; $('#bCam').classList.remove('act'); $('#cam').classList.remove('on');
+  handOn=false; gestReady=false; clearTimeout(gestReadyTimer); gestReadyTimer=null;
+  $('#bCam').classList.remove('act'); $('#cam').classList.remove('on');
   const s=video.srcObject; if(s) s.getTracks().forEach(t=>t.stop()); video.srcObject=null;
   showToast('手势已关闭，摄像头已释放',2200);
 }
@@ -956,7 +975,16 @@ $('#gestYes').addEventListener('click',()=>{ $('#gestBg').classList.remove('on')
 const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function trackHand(){
   if(!landmarker||video.readyState<2||video.currentTime===lastVT) return; lastVT=video.currentTime;
-  const r=landmarker.detectForVideo(video,performance.now()), L=r.landmarks&&r.landmarks[0];
+  let r;
+  try{ r=landmarker.detectForVideo(video,performance.now()); }
+  catch(err){ console.warn('hand detection failed',err);
+    if(!gestReady) failGesture('手势识别启动失败，请点手势按钮重试');
+    return; }
+  if(!gestReady){ /* first frame recognized: gesture is truly usable now */
+    gestReady=true; clearTimeout(gestReadyTimer); gestReadyTimer=null;
+    showToast('✋ 手势已开启：张掌散开、握拳聚拢、捏合看照片',3600);
+  }
+  const L=r.landmarks&&r.landmarks[0];
   lmc.width=lmc.clientWidth*dpr; lmc.height=lmc.clientHeight*dpr; lg.clearRect(0,0,lmc.width,lmc.height);
   if(!L){ palmX=null; return; }
   lg.fillStyle='#ffe7b0'; for(const p of L){ lg.beginPath(); lg.arc(p.x*lmc.width,p.y*lmc.height,2.2*dpr,0,TAU); lg.fill(); }
@@ -1021,9 +1049,15 @@ Music.start(false); /* default ON muted; first interaction unmutes, button stays
 let toastTimer=null;
 function showToast(msg,ms=4200){
   const el=$('#toast'); if(!el) return;
-  el.textContent=msg; el.classList.add('on');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.remove('on'),ms);
+  el.textContent=msg; el.classList.add('on'); el.classList.remove('loading');
+  clearTimeout(toastTimer); toastTimer=null;
+  if(ms>0&&isFinite(ms)) toastTimer=setTimeout(()=>el.classList.remove('on'),ms);
+}
+/* persistent loading toast: stays until replaced by a success/failure toast */
+function showLoadingToast(msg){
+  const el=$('#toast'); if(!el) return;
+  el.textContent=msg; el.classList.add('on','loading');
+  clearTimeout(toastTimer); toastTimer=null;
 }
 (async()=>{ for(let i=1;i<=8;i++) await loadPhotoDataUrl('photos/photo'+i+'.jpg'); })();
 window.__x={setTheme,BF,SN,WZ,setSnow,get build(){return build},set build(v){build=v},scatter:toggleScatter,addTestPhoto:addPhoto,get items(){return items},set focus(v){focus=v}};requestAnimationFrame(frame);
