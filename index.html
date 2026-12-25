@@ -51,44 +51,11 @@ box-shadow:0 0 0 1px rgba(255,255,255,.25),0 8px 30px rgba(0,0,0,.5);background:
 #cam video{opacity:.75}
 @media (prefers-reduced-motion:reduce){#title{transition:none}}
 @media (max-width:600px){#cam{width:112px;height:84px}}
-/* E2EE Share Modal & Toast */
+/* Toast */
 #toast{position:fixed;top:64px;left:50%;transform:translate(-50%,-10px);z-index:20;width:max-content;max-width:min(88vw,420px);padding:9px 16px;border-radius:16px;
 background:rgba(8,12,28,.82);border:1px solid rgba(255,224,150,.36);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 color:#fff6e2;font:500 13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .35s ease,transform .35s ease}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#shareBg{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;background:rgba(2,4,14,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#shareBg.on{display:grid}
-#shareCard{width:min(100%,390px);border-radius:22px;padding:22px 20px 20px;background:rgba(10,14,32,.92);border:1px solid rgba(255,222,148,.32);
-box-shadow:0 24px 60px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08);color:#f5f7ff;
-font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;position:relative}
-.sh-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.sh-title{font-size:17px;font-weight:700;color:#ffe9b6;letter-spacing:.02em}
-.sh-x{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.sh-x:hover{background:rgba(255,255,255,.16)}
-.sh-pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-.sh-pill{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:rgba(255,248,232,.9)}
-.sh-pill.add{cursor:pointer;border-color:rgba(255,216,132,.55);color:#ffe29b;background:rgba(255,216,132,.12)}
-.sh-pill.add:hover{background:rgba(255,216,132,.22)}
-.sh-lbl{display:block;font-size:12px;color:rgba(255,255,255,.68);margin-bottom:6px}
-.sh-in{width:100%;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;
-padding:0 12px;font-size:14px;outline:none;transition:border-color .2s}
-.sh-in:focus{border-color:rgba(255,220,145,.75)}
-.sh-note{margin:12px 0 16px;padding:10px 12px;border-radius:12px;background:rgba(255,222,148,.07);border:1px solid rgba(255,222,148,.18);
-font-size:12px;line-height:1.55;color:rgba(255,245,222,.82)}
-.sh-btn{width:100%;height:44px;border-radius:12px;border:0;cursor:pointer;font-size:15px;font-weight:700;color:#1b1204;
-background:linear-gradient(135deg,#ffe29a 0%,#f5b952 100%);box-shadow:0 8px 24px rgba(245,185,82,.28);transition:opacity .2s,transform .15s}
-.sh-btn:hover{opacity:.94}
-.sh-btn:active{transform:scale(.985)}
-.sh-btn:disabled{opacity:.55;cursor:not-allowed}
-.sh-err{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(255,86,112,.14);border:1px solid rgba(255,108,132,.4);color:#ffd1d8;font-size:12px;line-height:1.5;display:none}
-.sh-err.on{display:block}
-.sh-res{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);display:none}
-.sh-res.on{display:block}
-.sh-urlrow{display:flex;gap:8px;margin-bottom:8px}
-.sh-url{flex:1;height:38px;border-radius:10px;border:1px solid rgba(255,220,145,.35);background:rgba(0,0,0,.35);color:#ffe9b8;padding:0 10px;font-size:12px;outline:none}
-.sh-copy{padding:0 14px;height:38px;border-radius:10px;border:1px solid rgba(255,220,145,.55);background:rgba(255,220,145,.16);color:#ffe9b8;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-.sh-copy:hover{background:rgba(255,220,145,.26)}
-.sh-exp{font-size:12px;color:rgba(255,255,255,.65);line-height:1.5}
 #blessing{position:fixed;left:50%;bottom:calc(max(7vh,36px) + clamp(58px,10vw,104px));transform:translateX(-50%);z-index:20;width:min(92vw,640px);text-align:center;color:rgba(255,240,210,.92);font-size:clamp(13px,3.6vw,17px);line-height:1.7;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.75);pointer-events:none}
 #gestBg{position:fixed;inset:0;z-index:60;background:rgba(4,10,8,.62);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px}
 #gestBg.on{display:flex}
@@ -113,12 +80,8 @@ background:linear-gradient(135deg,#ffe29a 0%,#f5b952 100%);box-shadow:0 8px 24px
 </div>
 <div id="ui">
   <button id="bMusic" aria-label="music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
-  <button id="bPhoto" aria-label="photos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
-  <button id="bClear" aria-label="remove all photos" hidden><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-  <button id="bShare" aria-label="share tree" title="生成专属加密分享链接"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.3 10.7 7.4-4.4M8.3 13.3l7.4 4.4"/></svg></button>
   <button id="bCam" aria-label="hand gesture"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></svg></button>
 </div>
-<input type="file" id="file" accept="image/*" multiple hidden>
 <div id="cam"><video id="video" playsinline muted></video><canvas id="lm"></canvas></div>
 <div id="blessing">这个冬天希望你吃饱穿暖，平平安安<br>过去的事情就让它过去吧，圣诞快乐</div>
 <div id="gestBg" aria-hidden="true"><div id="gestCard" role="dialog" aria-modal="true">
@@ -129,27 +92,6 @@ background:linear-gradient(135deg,#ffe29a 0%,#f5b952 100%);box-shadow:0 8px 24px
 <div class="row"><button id="gestNo" type="button">取消</button><button id="gestYes" type="button">开启手势</button></div>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="shareBg" aria-hidden="true">
-  <div id="shareCard" role="dialog" aria-modal="true" aria-labelledby="shTitle">
-    <div class="sh-head">
-      <div class="sh-title" id="shTitle">✨ 生成专属加密圣诞树</div>
-      <button class="sh-x" id="shClose" type="button" aria-label="close">×</button>
-    </div>
-    <div class="sh-pills" id="shPills"></div>
-    <label class="sh-lbl" for="shGreeting">底部祝福语（选填，留空默认 Merry Christmas!）</label>
-    <input class="sh-in" id="shGreeting" type="text" maxlength="36" placeholder="例如：圣诞快乐，小美！ / Merry Christmas!">
-    <div class="sh-note">🔒 <b>端到端加密保护</b>：合照与设置在你的设备本地加密后暂存，密钥只存在链接中（服务端无法查看），<b>30 天后自动销毁</b>。</div>
-    <button class="sh-btn" id="shCreate" type="button">生成专属加密短链</button>
-    <div class="sh-err" id="shErr"></div>
-    <div class="sh-res" id="shRes">
-      <div class="sh-urlrow">
-        <input class="sh-url" id="shUrl" type="text" readonly>
-        <button class="sh-copy" id="shCopy" type="button">复制链接</button>
-      </div>
-      <div class="sh-exp" id="shExp"></div>
-    </div>
-  </div>
-</div>
 
 <script>
 {
@@ -936,38 +878,70 @@ cv.addEventListener('pointerup',e=>{ if(!down) return; if(!dragging&&build>=1){ 
   dragging=false; down=null; cv.classList.remove('drag'); });
 addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.code==='Space'&&build>=1){ e.preventDefault(); focus=null; toggleScatter(); } });
 
-/* ================== photos ================== */
-const file=$('#file');
-$('#bPhoto').addEventListener('click',()=>file.click());
-file.addEventListener('change',()=>{ const rem=Math.max(0,8-livePhotos().length); if(!rem){ showToast('最多可挂载 8 张合照，可先清空再重选 ✨',3000); file.value=''; return; } [...file.files].slice(0,rem).forEach(loadImg); file.value=''; });
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{ e.preventDefault(); const rem=Math.max(0,8-livePhotos().length); [...e.dataTransfer.files].filter(f=>/^image\//.test(f.type)).slice(0,rem).forEach(loadImg); });
-function loadImg(f){ const url=URL.createObjectURL(f), img=new Image(); img.onload=()=>{ addPhoto(img); URL.revokeObjectURL(url); syncPhotoUI(); scheduleDraftSave(); }; img.src=url; }
-function loadPhotoDataUrl(dataUrl){ return new Promise(res=>{ const img=new Image(); img.onload=()=>{ addPhoto(img,dataUrl); syncPhotoUI(); res(true); }; img.onerror=()=>res(false); img.src=dataUrl; }); }
+/* ================== photos (fixed set, no upload/delete) ================== */
+function loadPhotoDataUrl(dataUrl){ return new Promise(res=>{ const img=new Image(); img.onload=()=>{ addPhoto(img,dataUrl); res(true); }; img.onerror=()=>res(false); img.src=dataUrl; }); }
 const livePhotos=()=>items.filter(o=>o.type===0&&o.dying===undefined);
-function syncPhotoUI(){ const has=livePhotos().length>0; $('#bPhoto').classList.toggle('act',has); $('#bClear').hidden=!has; if(typeof renderSharePills==='function') renderSharePills(); }
-function clearPhotos(skipDraft){ focus=null; const t0=time; livePhotos().forEach(o=>o.dying=t0); syncPhotoUI(); if(!skipDraft) scheduleDraftSave();
-  setTimeout(()=>{ for(let i=items.length-1;i>=0;i--){ const o=items[i]; if(o.type===0&&o.dying!==undefined){ gl.deleteTexture(o.tex); items.splice(i,1); } } },700); }
-$('#bClear').addEventListener('click',()=>clearPhotos(false));
 
 /* ================== hand gestures (MediaPipe 21 landmarks) ================== */
 let handOn=false, landmarker=null, video=$('#video'), lmc=$('#lm'), lg=lmc.getContext('2d'), lastVT=-1, gest={k:'',n:0}, pinchOn=false, palmX=null;
+let gestLoading=false;
+const MP_CDNS=[
+  'https://cdn.npmmirror.com/packages/@mediapipe/tasks-vision/0.10.14/files',
+  'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
+  'https://unpkg.com/@mediapipe/tasks-vision@0.10.14'
+];
+function withTimeout(promise,ms,label){ return Promise.race([promise,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+' 加载超时')),ms))]); }
+async function loadLandmarker(){
+  let lastErr=null;
+  for(const base of MP_CDNS){
+    try{
+      const V=await withTimeout(import(base+'/vision_bundle.mjs'),20000,'手势识别库');
+      const fsr=await withTimeout(V.FilesetResolver.forVisionTasks(base+'/wasm'),30000,'手势识别引擎');
+      // model file is hosted next to this page (hand_landmarker.task) because
+      // storage.googleapis.com is unreachable from mainland China networks
+      for(const delegate of ['GPU','CPU']){
+        try{
+          return await withTimeout(V.HandLandmarker.createFromOptions(fsr,{baseOptions:{modelAssetPath:'hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:1}),30000,'手势模型');
+        }catch(e){ lastErr=e; console.warn('delegate',delegate,'failed',e); }
+      }
+    }catch(e){ lastErr=e; console.warn('CDN failed:',base,e); }
+  }
+  throw lastErr||new Error('手势识别库加载失败');
+}
 async function startGesture(){
   const b=$('#bCam');
+  if(gestLoading) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ showToast('当前浏览器不支持摄像头，请用 Chrome/Safari 并通过 HTTPS 打开',4000); return; }
+  gestLoading=true; b.classList.add('act');
+  showToast('正在开启摄像头并加载手势识别，首次加载需要几秒…',8000);
+  let stream=null;
   try{
-    const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});
-    video.srcObject=stream; await video.play(); $('#cam').classList.add('on'); b.classList.add('act');
-    if(!landmarker){
-      const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-      const fsr=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-      landmarker=await V.HandLandmarker.createFromOptions(fsr,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1});
-    }
-    handOn=true;
-  }catch(err){ console.warn('camera / hand tracking unavailable',err); b.classList.remove('act'); $('#cam').classList.remove('on'); showToast('摄像头不可用或未授权，手势未开启',3200); }
+    stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});
+    video.srcObject=stream; await video.play(); $('#cam').classList.add('on');
+    if(!landmarker) landmarker=await loadLandmarker();
+    handOn=true; lastVT=-1; gest={k:'',n:0};
+    showToast('✋ 手势已开启：张掌散开、握拳聚拢、捏合看照片',3600);
+  }catch(err){
+    console.warn('camera / hand tracking unavailable',err);
+    handOn=false; b.classList.remove('act'); $('#cam').classList.remove('on');
+    if(stream) stream.getTracks().forEach(t=>t.stop());
+    video.srcObject=null;
+    const name=err&&err.name;
+    const msg=name==='NotAllowedError'?'摄像头权限被拒绝，请在浏览器设置里允许摄像头后重试'
+      :name==='NotFoundError'?'没有检测到摄像头设备'
+      :name==='NotReadableError'?'摄像头被其他应用占用，请关闭后重试'
+      :'手势识别加载失败（网络问题），请检查网络后点手势按钮重试';
+    showToast(msg,4500);
+  }finally{ gestLoading=false; }
+}
+function stopGesture(){
+  handOn=false; $('#bCam').classList.remove('act'); $('#cam').classList.remove('on');
+  const s=video.srcObject; if(s) s.getTracks().forEach(t=>t.stop()); video.srcObject=null;
+  showToast('手势已关闭，摄像头已释放',2200);
 }
 $('#bCam').addEventListener('click',()=>{
-  const b=$('#bCam');
-  if(handOn){ handOn=false; b.classList.remove('act'); $('#cam').classList.remove('on'); const s=video.srcObject; if(s) s.getTracks().forEach(t=>t.stop()); video.srcObject=null; showToast('手势已关闭，摄像头已释放',2200); return; }
+  if(handOn){ stopGesture(); return; }
+  if(gestLoading) return;
   $('#gestBg').classList.add('on');
 });
 $('#gestNo').addEventListener('click',()=>$('#gestBg').classList.remove('on'));
@@ -1019,291 +993,21 @@ const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,
 };
 // browsers only allow sound after a tap: start the music on the first interaction, unless it was switched off
 const kick=()=>{ if(!Music.on&&!Music.userOff) Music.start(); removeEventListener('pointerdown',kick,true); removeEventListener('keydown',kick,true); };
-addEventListener('pointerdown',e=>{ if(e.target.closest&&(e.target.closest('#bMusic')||e.target.closest('#shareBg'))) return; kick(); },{capture:true,once:true});
+addEventListener('pointerdown',e=>{ if(e.target.closest&&(e.target.closest('#bMusic'))) return; kick(); },{capture:true,once:true});
 addEventListener('keydown',e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; kick(); },true);
 $('#bMusic').addEventListener('click',()=>Music.toggle());
 Music.start(); /* default ON; if autoplay blocked, first tap starts it (kick above), button stays highlighted */
 
-/* ================== E2EE encrypted short-link share & local draft ================== */
-// 1) Cloudflare Workers 一体化托管（前端+API同域名）保持 '' 即可
-// 2) 前端仍在 GitHub Pages、仅把 worker/ 部署到 Cloudflare 时，填入你的 Worker 域名（末尾不带 /），
-//    例如：const SHARE_API = 'https://tree-share.yourdomain.com';
-const SHARE_API='https://ai-christmas-tree-share.aikofi.workers.dev';
-const DEFAULT_GREETING='Merry Christmas!';
-const THEME_NAMES=['冷杉绿','玫瑰粉','薰衣草紫','冰雪白','香槟金','冰川蓝','流动七彩'];
-const MAGIC_HDR=new Uint8Array([0x58,0x54,0x30,0x31]); // "XT01"
-let customGreeting='', isSharedView=false, draftTimer=null, toastTimer=null;
-
-function getShareApiBase(){
-  const q=new URLSearchParams(location.search).get('api');
-  const raw=(q||window.SHARE_API||SHARE_API||'').trim().replace(/\/+$/,'');
-  return raw;
-}
+/* ================== toast & default photos ================== */
+let toastTimer=null;
 function showToast(msg,ms=4200){
   const el=$('#toast'); if(!el) return;
   el.textContent=msg; el.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.classList.remove('on'),ms);
 }
-function setGreeting(txt){
-  const clean=(txt||'').trim().slice(0,36);
-  customGreeting=clean;
-  const shown=clean||DEFAULT_GREETING;
-  title.textContent=shown;
-  title.classList.toggle('cjk',/[\u3000-\u9fff\uf900-\ufaff]/.test(shown));
-  document.title=clean?`${clean} · 粒子圣诞树`:DEFAULT_GREETING;
-}
-function b64urlEnc(u8){
-  let s=''; for(let i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]);
-  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-}
-function b64urlDec(str){
-  const pad=str.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((str.length+3)%4);
-  const bin=atob(pad), out=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
-  return out;
-}
-async function recompressDataUrl(dataUrl,size,q){
-  return new Promise(res=>{
-    const img=new Image();
-    img.onload=()=>{
-      const c=document.createElement('canvas'); c.width=c.height=size;
-      c.getContext('2d').drawImage(img,0,0,size,size);
-      res(canvasToCompactUrl(c,q));
-    };
-    img.onerror=()=>res(dataUrl);
-    img.src=dataUrl;
-  });
-}
-async function buildSharePayload(){
-  let photos=livePhotos().slice(0,8).map(o=>o.dataUrl).filter(Boolean);
-  const makeObj=p=>({v:1,title:customGreeting,theme:THEME.i,fly:!!BF.on,snow:!!SN.on,waltz:!!WZ.on,photos:p});
-  let json=JSON.stringify(makeObj(photos));
-  if(json.length>1800000&&photos.length){
-    photos=await Promise.all(photos.map(u=>recompressDataUrl(u,400,.72)));
-    json=JSON.stringify(makeObj(photos));
-  }
-  if(json.length>2200000&&photos.length){
-    photos=await Promise.all(photos.map(u=>recompressDataUrl(u,320,.62)));
-    json=JSON.stringify(makeObj(photos));
-  }
-  return json;
-}
-async function encryptPayload(jsonStr){
-  if(!crypto||!crypto.subtle) throw new Error('当前环境不支持浏览器加密（请通过 HTTPS 网址打开）');
-  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:128},true,['encrypt','decrypt']);
-  const rawKey=new Uint8Array(await crypto.subtle.exportKey('raw',key));
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const plain=new TextEncoder().encode(jsonStr);
-  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain));
-  const blob=new Uint8Array(4+12+cipher.length);
-  blob.set(MAGIC_HDR,0); blob.set(iv,4); blob.set(cipher,16);
-  return {blob,keyStr:b64urlEnc(rawKey)};
-}
-async function decryptPayload(arrayBuf,keyStr){
-  if(!crypto||!crypto.subtle) throw new Error('当前环境不支持浏览器解密（请通过 HTTPS 打开）');
-  const u8=new Uint8Array(arrayBuf);
-  if(u8.length<32||u8[0]!==0x58||u8[1]!==0x54||u8[2]!==0x30||u8[3]!==0x31) throw new Error('无效的加密数据');
-  const rawKey=b64urlDec(keyStr);
-  const key=await crypto.subtle.importKey('raw',rawKey,{name:'AES-GCM'},false,['decrypt']);
-  const iv=u8.slice(4,16), cipher=u8.slice(16);
-  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
-  return JSON.parse(new TextDecoder().decode(plain));
-}
-
-/* ---------- IndexedDB local draft (so refreshing doesn't lose unsent photos) ---------- */
-function openDraftDB(){
-  return new Promise((res,rej)=>{
-    if(!window.indexedDB) return rej();
-    const req=indexedDB.open('ai-christmas-tree-v1',1);
-    req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains('draft')) db.createObjectStore('draft'); };
-    req.onsuccess=()=>res(req.result);
-    req.onerror=()=>rej(req.error);
-  });
-}
-async function saveLocalDraft(){
-  if(isSharedView) return;
-  try{
-    const db=await openDraftDB();
-    const tx=db.transaction('draft','readwrite');
-    tx.objectStore('draft').put({
-      title:customGreeting,theme:THEME.i,fly:!!BF.on,snow:!!SN.on,waltz:!!WZ.on,
-      photos:livePhotos().slice(0,8).map(o=>o.dataUrl).filter(Boolean)
-    },'current');
-  }catch{}
-}
-function scheduleDraftSave(){
-  if(isSharedView) return;
-  clearTimeout(draftTimer);
-  draftTimer=setTimeout(saveLocalDraft,350);
-}
-async function restoreLocalDraft(){
-  if(isSharedView) return;
-  try{
-    const db=await openDraftDB();
-    const data=await new Promise((res,rej)=>{
-      const req=db.transaction('draft','readonly').objectStore('draft').get('current');
-      req.onsuccess=()=>res(req.result); req.onerror=()=>rej();
-    });
-    if(!data) return;
-    if(typeof data.theme==='number'&&data.theme>=0&&data.theme<THEMES.length) setTheme(data.theme);
-    if(data.fly&&!BF.on){ BF.on=true; $('#bFly').classList.add('act'); }
-    if(data.snow&&!SN.on){ setSnow(true); $('#bSnow').classList.add('act'); }
-    if(data.waltz&&!WZ.on){ WZ.on=true; $('#bWaltz').classList.add('act'); }
-    if(data.title) setGreeting(data.title);
-    if(Array.isArray(data.photos)&&data.photos.length){
-      for(const u of data.photos.slice(0,8)) await loadPhotoDataUrl(u);
-    }
-  }catch{}
-}
-
-/* Save draft when user toggles effects/themes */
-['#bFly','#bSnow','#bTheme','#bWaltz'].forEach(sel=>$(sel).addEventListener('click',scheduleDraftSave));
-
-/* ---------- Share Modal UI ---------- */
-const shareBg=$('#shareBg'), shPills=$('#shPills'), shGreeting=$('#shGreeting'), shCreate=$('#shCreate'), shErr=$('#shErr'), shRes=$('#shRes'), shUrl=$('#shUrl'), shCopy=$('#shCopy'), shExp=$('#shExp');
-function renderSharePills(){
-  if(!shPills) return;
-  const cnt=livePhotos().length;
-  const pills=[];
-  if(cnt>0) pills.push(`<span class="sh-pill">🖼️ 已挂 ${cnt} 张合照</span>`);
-  else pills.push(`<button type="button" class="sh-pill add" id="shAddPhoto">＋ 还没有合照，点此添加</button>`);
-  pills.push(`<span class="sh-pill">🎨 ${THEME_NAMES[THEME.i]||'冷杉绿'}</span>`);
-  if(BF.on) pills.push('<span class="sh-pill">🦋 蝴蝶</span>');
-  if(SN.on) pills.push('<span class="sh-pill">❄️ 落雪</span>');
-  if(WZ.on) pills.push('<span class="sh-pill">💃 华尔兹</span>');
-  shPills.innerHTML=pills.join('');
-  const addBtn=$('#shAddPhoto');
-  if(addBtn) addBtn.addEventListener('click',()=>file.click());
-}
-function openShareModal(){
-  shGreeting.value=customGreeting;
-  shErr.classList.remove('on'); shErr.textContent='';
-  shRes.classList.remove('on');
-  renderSharePills();
-  shareBg.classList.add('on');
-  shareBg.setAttribute('aria-hidden','false');
-  $('#bShare').classList.add('act');
-}
-function closeShareModal(){
-  shareBg.classList.remove('on');
-  shareBg.setAttribute('aria-hidden','true');
-  $('#bShare').classList.remove('act');
-}
-$('#bShare').addEventListener('click',openShareModal);
-$('#shClose').addEventListener('click',closeShareModal);
-shareBg.addEventListener('click',e=>{ if(e.target===shareBg) closeShareModal(); });
-shGreeting.addEventListener('input',()=>{ setGreeting(shGreeting.value); scheduleDraftSave(); });
-
-async function copyTextSafe(text){
-  if(navigator.clipboard&&navigator.clipboard.writeText){
-    try{ await navigator.clipboard.writeText(text); return true; }catch{}
-  }
-  const ta=document.createElement('textarea');
-  ta.value=text; ta.style.cssText='position:fixed;top:-9999px;opacity:0';
-  document.body.appendChild(ta); ta.focus(); ta.select();
-  let ok=false; try{ ok=document.execCommand('copy'); }catch{}
-  document.body.removeChild(ta);
-  return ok;
-}
-shCopy.addEventListener('click',async()=>{
-  const ok=await copyTextSafe(shUrl.value);
-  shCopy.textContent=ok?'已复制 ✓':'请长按复制';
-  if(ok) showToast('✨ 链接已复制，快去微信粘贴发给 TA 吧！',3500);
-  setTimeout(()=>{ shCopy.textContent='复制链接'; },2200);
-});
-
-shCreate.addEventListener('click',async()=>{
-  shErr.classList.remove('on'); shErr.textContent='';
-  const apiBase=getShareApiBase();
-  if(!apiBase&&location.hostname.endsWith('github.io')){
-    shErr.textContent='尚未配置 Cloudflare 短链服务地址（请在 index.html 中填写 SHARE_API，或直接通过绑定了 Workers 的自有域名访问）。';
-    shErr.classList.add('on');
-    return;
-  }
-  shCreate.disabled=true;
-  shCreate.textContent='正在本地加密合照...';
-  try{
-    const json=await buildSharePayload();
-    const {blob,keyStr}=await encryptPayload(json);
-    shCreate.textContent='正在生成加密短链...';
-    const resp=await fetch(`${apiBase}/api/share`,{
-      method:'POST',
-      headers:{'Content-Type':'application/octet-stream'},
-      body:blob
-    });
-    const data=await resp.json().catch(()=>({}));
-    if(!resp.ok||!data.id) throw new Error(data.message||`生成失败（HTTP ${resp.status}）`);
-    const baseUrl=`${location.origin}${location.pathname}`;
-    const apiParam=new URLSearchParams(location.search).get('api');
-    const qs=apiParam?`?api=${encodeURIComponent(apiParam)}`:'';
-    const shareLink=`${baseUrl}${qs}#s=${data.id}.${keyStr}`;
-    shUrl.value=shareLink;
-    const expDate=new Date(data.expiresAt||Date.now()+30*864e5);
-    const y=expDate.getFullYear(), m=String(expDate.getMonth()+1).padStart(2,'0'), d=String(expDate.getDate()).padStart(2,'0');
-    shExp.textContent=`✨ 已生成专属加密短链（有效期至 ${y}-${m}-${d}，到期自动销毁）· 微信里直接点开即可看合照`;
-    shRes.classList.add('on');
-    const copied=await copyTextSafe(shareLink);
-    if(copied){ shCopy.textContent='已复制 ✓'; setTimeout(()=>{ shCopy.textContent='复制链接'; },2200); }
-    showToast(copied?'🎁 专属加密短链已生成并自动复制！':'🎁 专属加密短链已生成！',3800);
-  }catch(err){
-    shErr.textContent=err&&err.message?err.message:'网络请求失败，请检查短链服务是否正常运行';
-    shErr.classList.add('on');
-  }finally{
-    shCreate.disabled=false;
-    shCreate.textContent='重新生成加密短链';
-  }
-});
-
-/* ---------- Recipient Auto-Restore from #s=<id>.<key> ---------- */
-function parseShareHash(){
-  const raw=(location.hash||'').replace(/^#/,'');
-  const m=raw.match(/(?:^|&)s=([A-Za-z0-9_-]{6,24})\.([A-Za-z0-9_-]{16,64})(?:&|$)/);
-  if(m) return {id:m[1],key:m[2]};
-  return null;
-}
-async function restoreFromShareLink(parsed){
-  isSharedView=true;
-  const apiBase=getShareApiBase();
-  showToast('🎄 正在为你解密点亮专属圣诞树...',6000);
-  try{
-    const resp=await fetch(`${apiBase}/api/share/${encodeURIComponent(parsed.id)}`);
-    if(!resp.ok){
-      const errData=await resp.json().catch(()=>({}));
-      if(resp.status===410) throw new Error('这份专属圣诞树已超过 30 天有效期并自动销毁 🎄');
-      if(resp.status===404) throw new Error('这份专属圣诞树不存在或已失效 🎄');
-      throw new Error(errData.message||`读取失败（HTTP ${resp.status}）`);
-    }
-    const buf=await resp.arrayBuffer();
-    const payload=await decryptPayload(buf,parsed.key);
-    clearPhotos(true);
-    if(typeof payload.theme==='number'&&payload.theme>=0&&payload.theme<THEMES.length) setTheme(payload.theme);
-    BF.on=!!payload.fly; $('#bFly').classList.toggle('act',BF.on);
-    setSnow(!!payload.snow); $('#bSnow').classList.toggle('act',SN.on);
-    WZ.on=!!payload.waltz; $('#bWaltz').classList.toggle('act',WZ.on);
-    setGreeting(payload.title||'');
-    let loaded=0;
-    if(Array.isArray(payload.photos)){
-      for(const u of payload.photos.slice(0,8)){
-        if(typeof u==='string'&&u.startsWith('data:image/')){
-          if(await loadPhotoDataUrl(u)) loaded++;
-        }
-      }
-    }
-    showToast(loaded>0?`✨ 已点亮专属圣诞树（${loaded} 张合照）· 轻点绽放星海`:'✨ 已点亮专属圣诞树 · 轻点屏幕绽放星海',5200);
-  }catch(err){
-    const msg=err&&err.name==='OperationError'?'专属链接密钥不完整，无法解密（请确认复制了完整网址）':(err&&err.message?err.message:'加载专属圣诞树失败');
-    showToast(msg,6000);
-  }
-}
-
-const initialShare=parseShareHash();
-if(initialShare) restoreFromShareLink(initialShare);
-else { (async()=>{ for(let i=1;i<=7;i++) await loadPhotoDataUrl('photos/photo'+i+'.jpg'); })(); }
-addEventListener('hashchange',()=>{ const p=parseShareHash(); if(p) restoreFromShareLink(p); });
-
-window.__x={setTheme,BF,SN,WZ,setSnow,setGreeting,openShareModal,clear:()=>clearPhotos(false),get build(){return build},set build(v){build=v},scatter:toggleScatter,addTestPhoto:addPhoto,get items(){return items},set focus(v){focus=v}};
-requestAnimationFrame(frame);
+(async()=>{ for(let i=1;i<=7;i++) await loadPhotoDataUrl('photos/photo'+i+'.jpg'); })();
+window.__x={setTheme,BF,SN,WZ,setSnow,get build(){return build},set build(v){build=v},scatter:toggleScatter,addTestPhoto:addPhoto,get items(){return items},set focus(v){focus=v}};requestAnimationFrame(frame);
 }
 </script>
 <div style="position:fixed;right:12px;bottom:10px;z-index:50;font-size:11px;color:rgba(240,226,196,.55);letter-spacing:.08em;pointer-events:none"><span id="busuanzi_container_site_pv" style="display:none">访问 <span id="busuanzi_value_site_pv"></span> 次</span><span id="busuanzi_container_site_uv" style="display:none"> · 访客 <span id="busuanzi_value_site_uv"></span> 人</span></div>
