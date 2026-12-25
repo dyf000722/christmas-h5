@@ -17,14 +17,12 @@
 <meta name="twitter:image" content="https://dyf000722.github.io/christmas-h5/share.jpg">
 <link rel="icon" href="share.jpg">
 <title>Merry Christmas!</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: quiet, glowing, a winter night under the aurora
 IDEA: 3D spiral particle tree under northern lights, drawn into being by a falling star
 PICTURE: full-screen WebGL scene, aurora sky, ground light rings, tree, gold star on top
-COLOUR and TYPE: midnight #02040c, rose-white particles, aurora green/violet; Great Vibes script
+COLOUR and TYPE: midnight #02040c, rose-white particles, aurora green/violet; system script/serif fonts (no webfont, for mainland-China loading speed)
 LAYOUT: tree centred, one script line below it, three icon buttons at the corner, no other text
 */
 *{box-sizing:border-box;margin:0;padding:0}
@@ -34,7 +32,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #gl.drag{cursor:grabbing}
 #snow{pointer-events:none}
 #title{position:fixed;left:0;right:0;bottom:max(7vh,36px);text-align:center;pointer-events:none;padding:0 18px;
-font-family:"Great Vibes","Monotype Corsiva","Apple Chancery",cursive;font-size:clamp(44px,7.4vw,92px);line-height:1.1;color:#fff;
+font-family:"Snell Roundhand","Apple Chancery","Monotype Corsiva","Segoe Script",Georgia,"Songti SC","STSong",cursive,serif;font-size:clamp(44px,7.4vw,92px);line-height:1.1;color:#fff;
 text-shadow:0 0 12px rgba(255,220,240,.8),0 0 40px rgba(190,170,255,.55);opacity:0;transform:translateY(12px);transition:opacity 2.4s ease,transform 2.4s ease}
 #title.cjk{font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",serif;font-size:clamp(28px,5.8vw,64px);font-weight:600;letter-spacing:.08em;line-height:1.28}
 #title.on{opacity:1;transform:none}
@@ -1010,22 +1008,41 @@ const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,mu
   init(){
     if(this.el) return;
     this.el=new Audio('bgm.mp3'); this.el.loop=true; this.el.preload='auto';
-    // live beat analysis drives the star pulse; skipped on file:// where Chrome would mute an analysed local file
-    if(location.protocol!=='file:'){ try{ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); const src=this.ctx.createMediaElementSource(this.el);
-      this.an=this.ctx.createAnalyser(); this.an.fftSize=512; this.an.smoothingTimeConstant=.6; src.connect(this.an); this.an.connect(this.ctx.destination); this.data=new Uint8Array(this.an.frequencyBinCount); }catch(e){ this.ctx=null; this.an=null; } }
+    this.el.setAttribute('playsinline',''); this.el.setAttribute('webkit-playsinline','');
+    /* NOTE: do NOT create an AudioContext / MediaElementSource at page load.
+       In WeChat/DingTalk webviews a context created before any user gesture
+       stays 'suspended', and audio routed through it is silent even after
+       el.muted=false. The analyser is attached lazily inside the first
+       user gesture instead (see ensureAnalyser), so muted autoplay and
+       unmute work on the plain media element. */
+  },
+  async ensureAnalyser(){
+    if(this.an||location.protocol==='file:') return;
+    try{
+      if(!this.ctx) this.ctx=new (window.AudioContext||window.webkitAudioContext)();
+      if(this.ctx.state!=='running') await this.ctx.resume();
+      if(this.ctx.state!=='running'||this.an) return; /* retry on next interaction; audio stays direct */
+      const src=this.ctx.createMediaElementSource(this.el);
+      this.an=this.ctx.createAnalyser(); this.an.fftSize=512; this.an.smoothingTimeConstant=.6;
+      src.connect(this.an); this.an.connect(this.ctx.destination);
+      this.data=new Uint8Array(this.an.frequencyBinCount);
+    }catch(e){ /* beat pulse falls back to sine; music itself is unaffected */ }
   },
   fade(to,ms,done){ const el=this.el, from=el.volume, t0=performance.now(); clearInterval(this.ft);
     this.ft=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); el.volume=from+(to-from)*k; if(k>=1){ clearInterval(this.ft); done&&done(); } },30); },
   start(audible){ this.init(); this.pending=false;
-    if(audible){ if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume(); this.el.muted=false; this.mutedAuto=false; }
+    if(audible){ this.el.muted=false; this.mutedAuto=false; this.ensureAnalyser(); }
     else { this.el.muted=true; this.mutedAuto=true; } /* muted autoplay is allowed by browsers */
-    this.el.volume=0;
+    this.el.volume=audible?this.el.volume:0;
     const pr=this.el.play(); this.on=true; this.setUI(); if(audible) this.fade(.85,1200);
     if(pr&&pr.catch) pr.catch(()=>{ this.on=false; this.pending=true; this.mutedAuto=false; $('#bMusic').classList.add('act'); }); },
-  unmute(){ if(this.userOff) return;
-    if(!this.on){ if(this.pending) this.start(true); return; }
-    if(this.ctx&&this.ctx.state==='suspended') this.ctx.resume();
-    if(this.mutedAuto){ this.mutedAuto=false; this.el.muted=false; this.fade(.85,600); } },
+  unmute(){ if(this.userOff) return false;
+    if(!this.on){ if(this.pending){ this.start(true); return true; } return false; }
+    this.ensureAnalyser(); /* inside user gesture: context can actually start */
+    if(this.mutedAuto){ this.mutedAuto=false; this.el.muted=false; this.fade(.85,600);
+      const pr=this.el.play(); /* iOS/WeChat may need play() again in the gesture after unmuting */
+      if(pr&&pr.catch) pr.catch(()=>{ this.mutedAuto=true; this.el.muted=true; }); }
+    return !this.el.muted; },
   stop(){ this.on=false; this.pending=false; this.mutedAuto=false; this.setUI(); if(this.el) this.fade(0,500,()=>this.el.pause()); },
   toggle(){ if(this.on||this.pending){ this.userOff=true; this.stop(); } else { this.userOff=false; this.start(true); } },
   pulse(){ if(!this.an||this.mutedAuto) return Math.max(0,Math.sin(time*TAU/1.3))**8;
@@ -1033,15 +1050,21 @@ const Music={on:false,el:null,ctx:null,an:null,data:null,slow:0,userOff:false,mu
     this.slow+=(e-this.slow)*.05; return clamp((e-this.slow)*5,0,1); }
 };
 // music autoplays muted; the first user interaction anywhere unmutes it (unless manually switched off)
-const kick=()=>{ Music.unmute();
+const kick=()=>{ if(!Music.unmute()) return; /* keep listeners until unmute actually succeeds */
   removeEventListener('pointerdown',kickPointer,true); removeEventListener('touchstart',kickPointer,true);
+  removeEventListener('touchend',kickPointer,true); removeEventListener('click',kickPointer,true);
   removeEventListener('keydown',kickKey,true); removeEventListener('wheel',kick,true); };
 const kickPointer=e=>{ if(e.target.closest&&e.target.closest('#bMusic')) return; kick(); };
 const kickKey=e=>{ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; kick(); };
 addEventListener('pointerdown',kickPointer,true);
 addEventListener('touchstart',kickPointer,{capture:true,passive:true});
+/* WeChat/DingTalk webviews often only count touchend/click as an audio-unlock gesture */
+addEventListener('touchend',kickPointer,{capture:true,passive:true});
+addEventListener('click',kickPointer,true);
 addEventListener('keydown',kickKey,true);
 addEventListener('wheel',kick,{capture:true,passive:true});
+/* WeChat: bridge-ready is another chance to get muted playback going if autoplay was blocked */
+document.addEventListener('WeixinJSBridgeReady',()=>{ if(!Music.userOff&&!Music.on&&Music.pending) Music.start(false); });
 $('#bMusic').addEventListener('click',()=>Music.toggle());
 Music.start(false); /* default ON muted; first interaction unmutes, button stays highlighted */
 
